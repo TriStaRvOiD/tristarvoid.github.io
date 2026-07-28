@@ -4,7 +4,7 @@ pubDate: 2024-07-17
 description: "I've mentioned below the advantages and disadvantages of iOS. Suggestions and corrections are welcome!"
 tags: ["ios", "android", "mobile"]
 updatedDate: 2026-03-25
-image: "/assets/ios-from-android.jpeg"
+image: "../assets/ios-from-android.jpeg"
 ---
 
 ## Neutral points

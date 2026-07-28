@@ -9,6 +9,7 @@
  * You should have received a copy of the GNU General Public License along with the code for tristarvoid.com. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { Image } from "astro:assets";
 import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
@@ -17,7 +18,7 @@ interface Props {
     pubDate: Date;
     description: string;
     tags?: string[];
-    image?: string;
+    image?: ImageMetadata;
     updatedDate?: Date;
   };
   readingTime?: number;
@@ -33,7 +34,17 @@ const pageUrl = Astro.url.href;
     <header>
       <a href="/blog/" class="back">&larr; Back</a>
       {frontmatter.image && (
-        <img src={frontmatter.image} alt="" class="hero-image" />
+        <Image
+          src={frontmatter.image}
+          alt=""
+          class="hero-image"
+          widths={[672, 1344]}
+          sizes="(max-width: 44rem) 100vw, 672px"
+          format="webp"
+          quality={78}
+          loading="eager"
+          fetchpriority="high"
+        />
       )}
       <h1>{frontmatter.title}</h1>
       <div class="meta-row">
@@ -190,6 +201,7 @@ const pageUrl = Astro.url.href;
 
   .hero-image {
     width: 100%;
+    height: auto;
     border-radius: 8px;
     margin-bottom: 2rem;
   }

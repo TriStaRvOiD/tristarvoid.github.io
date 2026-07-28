@@ -9,6 +9,7 @@
  * You should have received a copy of the GNU General Public License along with the code for tristarvoid.com. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
@@ -45,7 +46,15 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
               </time>
             </div>
             {post.data.image && (
-              <img src={post.data.image} alt={post.data.title} class="post-thumbnail" />
+              <Image
+                src={post.data.image}
+                alt={post.data.title}
+                class="post-thumbnail"
+                width={240}
+                height={160}
+                format="webp"
+                quality={78}
+              />
             )}
           </a>
         </li>
