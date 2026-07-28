@@ -46,6 +46,7 @@
     twinkleSpeed: number;
     twinkleOffset: number;
     glyph: "circle" | "sprite";
+    revealAt: number;
   }
 
   // --- Light mode: constellation figures ---
@@ -119,6 +120,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pageHeight = document.documentElement.scrollHeight;
     computeExclusionZones();
+    needsRedraw = true;
 
     if (widthChanged) {
       lastWidth = w;
@@ -186,15 +188,17 @@
         if (dx * dx + dy * dy < minDistSq) { ok = false; break; }
       }
       if (!ok) continue;
+      const baseOpacity = Math.random() * 0.4 + 0.1;
       stars.push({
         x,
         y,
         size: Math.random() * 1.0 + 1.0,
-        baseOpacity: Math.random() * 0.4 + 0.1,
+        baseOpacity,
         drift: (Math.random() - 0.5) * 0.15,
         twinkleSpeed: Math.random() * 0.02 + 0.005,
         twinkleOffset: Math.random() * Math.PI * 2,
         glyph: Math.random() < 0.8 ? "circle" : "sprite",
+        revealAt: (1 - (baseOpacity - 0.1) / 0.4) * 0.7,
       });
     }
   }
@@ -388,6 +392,27 @@
     return document.documentElement.getAttribute("data-theme") === "dark";
   }
 
+  const motionMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reduced = motionMQ.matches;
+  let needsRedraw = true;
+  let lastFrameScroll = -1;
+
+  motionMQ.addEventListener("change", (e) => {
+    reduced = e.matches;
+    needsRedraw = true;
+  });
+
+  const EXPOSURE_MS = 1100;
+  let exposureStart = performance.now();
+  let lastDark = isDark();
+  let exposureHeld = false;
+
+  function exposureLevel(): number {
+    if (reduced) return 1;
+    if (exposureHeld) return 0;
+    return Math.min(1, (performance.now() - exposureStart) / EXPOSURE_MS);
+  }
+
   function clampedScrollY(): number {
     // Safari rubber-band overscroll reports scrollY outside the document
     // bounds. Clamp so the canvas stops drifting past either end.
@@ -440,11 +465,16 @@
 
   function drawDarkMode(h: number) {
     const sy = clampedScrollY();
-    const parallaxOffset = sy * 0.15;
+    const parallaxOffset = reduced ? 0 : sy * 0.15;
+    const exp = exposureLevel();
 
     for (const star of stars) {
+      const reveal =
+        exp >= 1 ? 1 : Math.max(0, Math.min(1, (exp - star.revealAt) / 0.3));
+      if (reveal <= 0) continue;
+
       const twinkle = Math.sin(time * star.twinkleSpeed + star.twinkleOffset);
-      const opacity = star.baseOpacity + twinkle * 0.15;
+      const opacity = (star.baseOpacity + twinkle * 0.15) * reveal;
 
       if (opacity <= 0) continue;
 
@@ -470,7 +500,11 @@
 
   function drawLightMode(h: number) {
     const sy = clampedScrollY();
-    const parallaxOffset = sy * 0.1;
+    const parallaxOffset = reduced ? 0 : sy * 0.1;
+
+    const exp = exposureLevel();
+    const dotReveal = Math.min(1, exp / 0.6);
+    const lineReveal = Math.max(0, Math.min(1, (exp - 0.4) / 0.6));
 
     for (const c of constellations) {
       const cy = c.y - sy + parallaxOffset;
@@ -492,20 +526,22 @@
       });
 
       // Draw connecting lines (thin, faint)
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.07)";
-      ctx.lineWidth = 0.5;
-      for (const [a, b] of shape.lines) {
-        ctx.beginPath();
-        ctx.moveTo(transformed[a][0], transformed[a][1]);
-        ctx.lineTo(transformed[b][0], transformed[b][1]);
-        ctx.stroke();
+      if (lineReveal > 0) {
+        ctx.strokeStyle = `rgba(0, 0, 0, ${0.07 * lineReveal})`;
+        ctx.lineWidth = 0.5;
+        for (const [a, b] of shape.lines) {
+          ctx.beginPath();
+          ctx.moveTo(transformed[a][0], transformed[a][1]);
+          ctx.lineTo(transformed[b][0], transformed[b][1]);
+          ctx.stroke();
+        }
       }
 
       // Draw star dots (each with its own opacity: dark, medium, light)
       for (let i = 0; i < transformed.length; i++) {
         ctx.beginPath();
         ctx.arc(transformed[i][0], transformed[i][1], c.sizes[i], 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(0, 0, 0, ${c.dotOpacities[i]})`;
+        ctx.fillStyle = `rgba(0, 0, 0, ${c.dotOpacities[i] * dotReveal})`;
         ctx.fill();
       }
     }
@@ -517,25 +553,53 @@
       return;
     }
 
+    const dark = isDark();
+    if (dark !== lastDark) {
+      lastDark = dark;
+      exposureHeld = true;
+      needsRedraw = true;
+    }
+    if (
+      exposureHeld &&
+      !document.documentElement.hasAttribute("data-theme-transitioning")
+    ) {
+      exposureHeld = false;
+      exposureStart = performance.now();
+      needsRedraw = true;
+    }
+
+    const sy = clampedScrollY();
+    if (reduced && !needsRedraw && sy === lastFrameScroll) {
+      requestAnimationFrame(draw);
+      return;
+    }
+    lastFrameScroll = sy;
+    needsRedraw = false;
+
     const w = window.innerWidth;
     const h = canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
 
-    if (isDark()) {
+    if (dark) {
       drawDarkMode(h);
-      const now = performance.now();
-      if (now - lastShootingStarTime > nextShootingStarDelay) {
-        spawnShootingStar();
-        lastShootingStarTime = now;
-        nextShootingStarDelay = (Math.random() * 5 + 5) * 1000;
+      if (!reduced) {
+        const now = performance.now();
+        if (
+          exposureLevel() >= 1 &&
+          now - lastShootingStarTime > nextShootingStarDelay
+        ) {
+          spawnShootingStar();
+          lastShootingStarTime = now;
+          nextShootingStarDelay = (Math.random() * 5 + 5) * 1000;
+        }
+        updateAndDrawShootingStars();
+        updateTrail();
       }
-      updateAndDrawShootingStars();
-      updateTrail();
     } else {
       drawLightMode(h);
     }
 
-    time++;
+    if (!reduced) time++;
     requestAnimationFrame(draw);
   }
 
@@ -548,6 +612,7 @@
     scrollY = window.scrollY;
     pageHeight = document.documentElement.scrollHeight;
     computeExclusionZones();
+    needsRedraw = true;
 
     if (isBlogPost) {
       canvas.style.opacity = "0";

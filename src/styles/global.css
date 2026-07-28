@@ -24,6 +24,7 @@
   --border: #e0e0e0;
   --link: #111111;
   --link-hover: #555555;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme="dark"] {
@@ -78,38 +79,52 @@ video {
   height: auto;
 }
 
-/* Entrance animations */
-@keyframes fade-up {
+@keyframes expose {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    filter: blur(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    filter: blur(0);
   }
 }
 
-.animate-entrance {
+[data-motion] .animate-entrance {
   opacity: 0;
-  animation: fade-up 0.6s ease forwards;
+  animation: expose 0.8s var(--ease-out) forwards;
 }
 
-.animate-entrance:nth-child(1) { animation-delay: 0s; }
-.animate-entrance:nth-child(2) { animation-delay: 0.1s; }
-.animate-entrance:nth-child(3) { animation-delay: 0.2s; }
-.animate-entrance:nth-child(4) { animation-delay: 0.3s; }
+[data-motion] .animate-entrance:nth-child(2) { animation-delay: 0.09s; }
+[data-motion] .animate-entrance:nth-child(3) { animation-delay: 0.18s; }
+[data-motion] .animate-entrance:nth-child(4) { animation-delay: 0.27s; }
 
-/* Scroll-triggered animations */
-.animate-scroll {
+[data-motion] .animate-scroll {
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  filter: blur(5px);
+  transition:
+    opacity 0.45s var(--ease-out) var(--reveal-delay, 0s),
+    filter 0.45s var(--ease-out) var(--reveal-delay, 0s);
 }
 
-.animate-scroll.visible {
+[data-motion] .animate-scroll.visible {
   opacity: 1;
-  transform: translateY(0);
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .project-card:hover,
+  .post-thumbnail {
+    transform: none !important;
+  }
 }
 
 /* View Transition API: disable default cross-fade, let JS control clip-path */

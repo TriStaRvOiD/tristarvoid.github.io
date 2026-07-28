@@ -99,6 +99,11 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
     gap: 1.5rem;
     padding: 1.5rem 0;
     border-bottom: 1px solid var(--border);
+    transition: border-color 0.25s var(--ease-out);
+  }
+
+  li a:hover {
+    border-bottom-color: var(--text-secondary);
   }
 
   .post-info {
@@ -132,6 +137,11 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
     object-fit: cover;
     border-radius: 6px;
     flex-shrink: 0;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  li a:hover .post-thumbnail {
+    transform: scale(1.04);
   }
 
   @media screen and (max-width: 600px) {

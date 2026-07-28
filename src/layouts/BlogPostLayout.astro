@@ -72,10 +72,14 @@ const pageUrl = Astro.url.href;
           </div>
         )}
         <button class="copy-link" aria-label="Copy link" data-url={pageUrl}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="icon-link" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
           </svg>
+          <svg class="icon-copied" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span class="copy-status" role="status" aria-live="polite"></span>
         </button>
       </div>
     </header>
@@ -122,19 +126,34 @@ const pageUrl = Astro.url.href;
         btn.classList.toggle("visible", window.scrollY > 200);
       }, { passive: true, signal });
       btn.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({
+          top: 0,
+          behavior: document.documentElement.hasAttribute("data-motion")
+            ? "smooth"
+            : "auto",
+        });
       }, { signal });
     }
 
     // Copy link
     document.querySelectorAll(".copy-link").forEach((el) => {
+      let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+      const status = el.querySelector(".copy-status") as HTMLElement | null;
+      signal.addEventListener("abort", () => clearTimeout(copiedTimer), { once: true });
+
       el.addEventListener("click", () => {
         const url = (el as HTMLElement).dataset.url;
         if (url) {
           navigator.clipboard.writeText(url).then(() => {
-            const svg = el.querySelector("svg") as SVGElement;
-            svg.style.opacity = "0.4";
-            setTimeout(() => { svg.style.opacity = "1"; }, 600);
+            el.classList.add("copied");
+            el.setAttribute("aria-label", "Link copied");
+            if (status) status.textContent = "Link copied";
+            clearTimeout(copiedTimer);
+            copiedTimer = setTimeout(() => {
+              el.classList.remove("copied");
+              el.setAttribute("aria-label", "Copy link");
+              if (status) status.textContent = "";
+            }, 1400);
           }).catch(() => {});
         }
       }, { signal });
@@ -280,7 +299,7 @@ const pageUrl = Astro.url.href;
   }
 
   .content :global(blockquote) {
-    border-left: 3px solid var(--border);
+    border-left: 1px solid var(--border);
     padding-left: 1rem;
     color: var(--text-secondary);
     margin-bottom: 1rem;
@@ -288,9 +307,9 @@ const pageUrl = Astro.url.href;
 
   .copy-link {
     color: var(--text-secondary);
-    display: flex;
-    align-items: center;
-    transition: color 0.2s ease;
+    display: grid;
+    place-items: center;
+    transition: color 0.2s var(--ease-out);
     background: none;
     border: none;
     cursor: pointer;
@@ -299,6 +318,36 @@ const pageUrl = Astro.url.href;
 
   .copy-link:hover {
     color: var(--text);
+  }
+
+  .copy-link svg {
+    grid-area: 1 / 1;
+    transition: opacity 0.18s var(--ease-out);
+  }
+
+  .copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .icon-copied {
+    opacity: 0;
+  }
+
+  .copy-link.copied {
+    color: var(--text);
+  }
+
+  .copy-link.copied .icon-link {
+    opacity: 0;
+  }
+
+  .copy-link.copied .icon-copied {
+    opacity: 1;
   }
 
   .back-to-top {

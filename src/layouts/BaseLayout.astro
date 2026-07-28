@@ -76,8 +76,18 @@ const { title = "TriStaRvOiD", description = "Hey there." } = Astro.props;
             );
           }
         }
-        applyTheme();
-        document.addEventListener("astro:after-swap", applyTheme);
+        const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        function applyMotionPref() {
+          document.documentElement.toggleAttribute("data-motion", !motion.matches);
+        }
+
+        function applyRootAttributes() {
+          applyTheme();
+          applyMotionPref();
+        }
+        applyRootAttributes();
+        document.addEventListener("astro:after-swap", applyRootAttributes);
+        motion.addEventListener("change", applyMotionPref);
       })();
     </script>
   </head>
@@ -93,12 +103,17 @@ const { title = "TriStaRvOiD", description = "Hey there." } = Astro.props;
       document.addEventListener("astro:page-load", () => {
         const observer = new IntersectionObserver(
           (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
+            entries
+              .filter((entry) => entry.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+              .forEach((entry, i) => {
+                (entry.target as HTMLElement).style.setProperty(
+                  "--reveal-delay",
+                  `${Math.min(i, 3) * 0.07}s`
+                );
                 entry.target.classList.add("visible");
                 observer.unobserve(entry.target);
-              }
-            }
+              });
           },
           { threshold: 0.1 }
         );
