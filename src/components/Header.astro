@@ -27,7 +27,7 @@ import ThemeToggle from "./ThemeToggle.astro";
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1.5rem 2rem;
+    padding: 1.5rem clamp(1.25rem, 5vw, 2rem);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -69,5 +69,18 @@ import ThemeToggle from "./ThemeToggle.astro";
     font-size: 0.9rem;
     font-weight: 600;
     letter-spacing: 0.02em;
+  }
+
+  @media (pointer: coarse) {
+    header {
+      padding-block: 0.75rem;
+    }
+
+    .home-link,
+    nav a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 </style>

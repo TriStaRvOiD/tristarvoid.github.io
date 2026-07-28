@@ -18,8 +18,10 @@
 <style>
   footer {
     margin-top: auto;
-    padding: 2rem;
+    padding: 2rem clamp(1.25rem, 5vw, 2rem);
     display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
     justify-content: space-between;
     align-items: center;
     font-size: 0.8rem;
@@ -33,5 +35,14 @@
 
   a:hover {
     color: var(--text);
+  }
+
+  @media (pointer: coarse) {
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-block: -12px;
+    }
   }
 </style>

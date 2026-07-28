@@ -127,8 +127,9 @@ import Starfield from "../components/Starfield.astro";
     align-items: center;
     justify-content: center;
     min-height: calc(100vh - 5rem);
+    min-height: calc(100svh - 5rem);
     text-align: center;
-    padding: 2rem;
+    padding: 2rem clamp(1.25rem, 5vw, 2rem);
   }
 
   .constellation-container {
@@ -155,6 +156,9 @@ import Starfield from "../components/Starfield.astro";
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     padding: 0.6rem 1.4rem;
     border: 1px solid var(--border);
     border-radius: 6px;

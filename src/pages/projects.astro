@@ -31,7 +31,7 @@ import { projects } from "../data/projects";
   .projects {
     max-width: 58rem;
     margin: 0 auto;
-    padding: 2rem;
+    padding: 2rem clamp(1.25rem, 5vw, 2rem);
   }
 
   h1 {
@@ -43,7 +43,7 @@ import { projects } from "../data/projects";
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: 1rem;
   }
 </style>

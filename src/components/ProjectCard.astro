@@ -85,19 +85,41 @@ const { name, description, tech, github, live } = Astro.props;
     z-index: 0;
   }
 
-  .project-card:hover::before {
-    opacity: 0.4;
-  }
-
   .project-card > * {
     position: relative;
     z-index: 1;
   }
 
-  .project-card:hover {
-    border-color: var(--text-secondary);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  @media (hover: hover) {
+    .project-card:hover::before {
+      opacity: 0.4;
+    }
+
+    .project-card:hover {
+      border-color: var(--text-secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  @media (hover: none) {
+    .project-card:active {
+      border-color: var(--text-secondary);
+    }
+  }
+
+  @media (pointer: coarse) {
+    h3 a,
+    .live-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-block: -13px;
+    }
+
+    .live-link {
+      margin-top: calc(0.75rem - 13px);
+    }
   }
 
   h3 {

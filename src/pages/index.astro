@@ -47,7 +47,8 @@ import { projects } from "../data/projects";
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 6rem 2rem 4rem;
+    padding: clamp(3rem, min(12vw, 12vh), 6rem) clamp(1.25rem, 5vw, 2rem)
+      clamp(2.5rem, 8vw, 4rem);
     text-align: center;
   }
 
@@ -69,7 +70,7 @@ import { projects } from "../data/projects";
   .featured {
     max-width: 58rem;
     margin: 0 auto;
-    padding: 2rem;
+    padding: 2rem clamp(1.25rem, 5vw, 2rem);
   }
 
   .section-header {
@@ -96,9 +97,18 @@ import { projects } from "../data/projects";
     color: var(--text);
   }
 
+  @media (pointer: coarse) {
+    .section-header a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-block: -12px;
+    }
+  }
+
   .project-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: 1rem;
   }
 
