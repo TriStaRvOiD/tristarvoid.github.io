@@ -45,6 +45,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  overflow-wrap: break-word;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;

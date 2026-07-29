@@ -17,6 +17,7 @@ import { projects } from "../data/projects";
 <BaseLayout title="Projects | TriStaRvOiD" description="Projects by TriStaRvOiD">
   <section class="projects">
     <h1 class="animate-entrance">Projects</h1>
+    {projects.length === 0 && <p class="empty">Nothing here yet.</p>}
     <div class="grid">
       {projects.map((project) => (
         <div class="animate-scroll">
@@ -39,6 +40,10 @@ import { projects } from "../data/projects";
     font-size: 1.5rem;
     font-weight: 600;
     margin-bottom: 2rem;
+  }
+
+  .empty {
+    color: var(--text-secondary);
   }
 
   .grid {

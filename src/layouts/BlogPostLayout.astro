@@ -250,6 +250,7 @@ const pageUrl = Astro.url.href;
 
   .tags {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
 
@@ -316,10 +317,54 @@ const pageUrl = Astro.url.href;
     margin-bottom: 1rem;
   }
 
+  .content :global(hr) {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2.5rem 0;
+  }
+
+  .content :global(a) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--text-secondary);
+    text-underline-offset: 0.2em;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  }
+
+  .content :global(a:hover) {
+    text-decoration-color: currentColor;
+  }
+
+  .content :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.95em;
+    margin-bottom: 1rem;
+  }
+
+  .content :global(th),
+  .content :global(td) {
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.75rem;
+    text-align: left;
+  }
+
+  .content :global(th) {
+    font-family: "Lato", sans-serif;
+    font-weight: 700;
+  }
+
+  .content :global(img) {
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+
   .copy-link {
     color: var(--text-secondary);
     display: grid;
     place-items: center;
+    flex-shrink: 0;
     transition: color 0.2s var(--ease-out);
     background: none;
     border: none;
