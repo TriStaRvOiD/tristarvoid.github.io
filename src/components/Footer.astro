@@ -11,9 +11,16 @@
 ---
 
 <footer transition:persist="footer">
-  <a href="mailto:aditya@tristarvoid.com">aditya@tristarvoid.com</a>
+  <a id="email" data-u="aditya" data-d="tristarvoid.com">aditya [at] tristarvoid [dot] com</a>
   <p>&copy; 2023-2026 TriStaRvOiD</p>
 </footer>
+
+<script>
+  const a = document.getElementById("email") as HTMLAnchorElement;
+  const addr = `${a.dataset.u}@${a.dataset.d}`;
+  a.href = `mailto:${addr}`;
+  a.textContent = addr;
+</script>
 
 <style>
   footer {
